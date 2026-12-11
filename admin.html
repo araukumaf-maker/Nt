@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NTabhay.cc — Admin Panel</title>
+    <link rel="stylesheet" href="./assets/css/style.css">
+    <style>
+        .gh-sync-card {
+            border-left: 4px solid var(--green);
+        }
+        .gh-status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            background: rgba(16, 185, 129, 0.12);
+            color: var(--green-dark, #047857);
+        }
+        .gh-status-pill.is-warn {
+            background: rgba(217, 165, 32, 0.14);
+            color: #92660a;
+        }
+        .admin-busy-bar {
+            position: fixed;
+            left: 50%;
+            bottom: 20px;
+            transform: translateX(-50%);
+            z-index: 200;
+            background: #111827;
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+        }
+    </style>
+</head>
+<body data-static-page="admin">
+<header class="topbar">
+    <div class="container topbar-inner">
+        <a href="./" class="brand" aria-label="NTabhay.cc Home">
+            <span class="brand-badge" aria-hidden="true">NT</span>
+            <span class="brand-text">NTabhay<span class="brand-tld">.cc</span></span>
+        </a>
+        <div class="topbar-actions" id="adminTopActions">
+            <a href="./" class="nav-pill">View Site</a>
+        </div>
+    </div>
+</header>
+
+<main class="main-content">
+    <div class="container" id="adminRoot"></div>
+</main>
+
+<div class="admin-busy-bar" id="adminBusyBar" hidden aria-live="polite">Saving to GitHub...</div>
+
+<footer class="site-footer">
+    <div class="container footer-inner">
+        <span>&copy; 2026 NTabhay.cc</span>
+        <a href="./" class="footer-admin-link">Back to Batches</a>
+    </div>
+</footer>
+<script src="./assets/js/static-admin.js"></script>
+</body>
+</html>

@@ -19,7 +19,7 @@
         if (!batch) return null;
 
         if (liveId) {
-            const session = st.findById(batch.live_sessions, liveId);
+            const session = st.findById(batch.live, liveId);
             if (!session) return null;
             const stream = st.safeUrl(session.url);
             if (!st.isM3u8Url(stream)) return null;
