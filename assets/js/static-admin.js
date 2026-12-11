@@ -727,7 +727,7 @@
                   '  <form id="bulkFolderItemsForm" style="margin-top:10px;">' +
                   '    <textarea name="item_lines" class="form-control form-textarea" placeholder="Title | Video | https://thumb.png | https://stream.m3u8" required></textarea>' +
                   '    <div class="admin-toolbar" style="margin-top:8px;">' +
-                  '      <select name="position" class="form-control" style="max-width:170px;"><option value="bottom">Add to bottom</option><option value="top">Add to top</option></select>' +
+                  '      <select name="position" class="form-control" style="max-width:170px;"><option value="top" selected>Add to top</option><option value="bottom">Add to bottom</option></select>' +
                   '      <button type="submit" class="btn btn-primary btn-sm">Add Lecture Line(s)</button>' +
                   '    </div>' +
                   '  </form>' +
@@ -929,7 +929,7 @@
                 e.preventDefault();
                 const fd = new FormData(e.target);
                 const lines = String(fd.get('item_lines') || '').split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
-                const pos = String(fd.get('position') || 'bottom');
+                const pos = String(fd.get('position') || 'top');
                 const parsed = [];
                 for (let i = 0; i < lines.length; i++) {
                     const res = parseContentItemLine(lines[i], 'video');
@@ -1427,7 +1427,7 @@
                 const bIdx = findById(next, mId);
                 const sIdx = findById(next[bIdx].subjects, subId);
                 if (!Array.isArray(next[bIdx].subjects[sIdx].items)) next[bIdx].subjects[sIdx].items = [];
-                next[bIdx].subjects[sIdx].items.push({ id: 'res_' + genId(), type: type, title: title, badge: type.toUpperCase(), image: '', url: url });
+                next[bIdx].subjects[sIdx].items.unshift({ id: 'res_' + genId(), type: type, title: title, badge: type.toUpperCase(), image: '', url: url });
                 syncItemCounts(next[bIdx].subjects[sIdx]);
                 if (await commitBatches(next, 'Add resource to subject')) {
                     setFlash('success', 'Resource added.');

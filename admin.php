@@ -275,8 +275,8 @@ nt_render_topbar($topbarRight);
                                     <textarea name="item_lines" class="form-control form-textarea" placeholder="Title | Video | https://thumb.png | https://stream.m3u8" required></textarea>
                                     <div class="admin-toolbar" style="margin-top: 8px;">
                                         <select name="position" class="form-control" style="max-width: 170px;">
+                                            <option value="top" selected>Add to top</option>
                                             <option value="bottom">Add to bottom</option>
-                                            <option value="top">Add to top</option>
                                         </select>
                                         <button type="submit" class="btn btn-primary btn-sm">Add Lecture Line(s)</button>
                                     </div>

@@ -434,14 +434,14 @@ function nt_handle_admin_post(): array
             nt_admin_redirect('error', 'Title and a valid URL or PDF file are required.', $batchId, 'sec-content');
         }
 
-        $batches[$index]['subjects'][$subIdx]['items'][] = [
+        array_unshift($batches[$index]['subjects'][$subIdx]['items'], [
             'id' => nt_generate_id(),
             'type' => $type,
             'title' => $itemTitle,
             'badge' => strtoupper($type),
             'image' => '',
             'url' => $itemUrl ?? '',
-        ];
+        ]);
         nt_sync_item_counts($batches[$index]['subjects'][$subIdx]);
 
         nt_save_batches($batches)
@@ -672,7 +672,7 @@ function nt_handle_admin_post(): array
             $batches[$index]['subjects'][$subIdx]['folders'],
             $pathIds,
             static function (array &$folder) use ($newItem): void {
-                $folder['items'][] = $newItem;
+                array_unshift($folder['items'], $newItem);
                 nt_sync_item_counts($folder);
             }
         );
