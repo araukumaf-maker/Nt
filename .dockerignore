@@ -1,0 +1,9 @@
+.git
+.gitignore
+README.md
+render.yaml
+start.sh
+router.php
+*.log
+*.tmp
+.DS_Store

@@ -1,0 +1,351 @@
+[
+    {
+        "id": "abhay10th2027",
+        "title": "10TH ABHAY BATCH 2027",
+        "tag": "Trending",
+        "image": "https://dylnd2lqy6eys.cloudfront.net/1770981347/admin_v2/uploads/courses/thumbnail/7275359_125_abhay%2010th%20banner%20app%202026.png",
+        "created_at": 1765370000,
+        "detail_title": "10TH Abhay Batch 2027 (Without Brahmastra )",
+        "enrolled_label": "Enrolled",
+        "overview": {
+            "notice": "Unfortunately, all Brahmastra Kits are now out of stock. However, you can still enrol in the course and enjoy all its learning benefits, without the physical kit delivery. Thank you for your understanding!",
+            "points": [
+                "1.We'll cover Science, Maths, Social Science, English (course A and B), Hindi  (Course A and B ), Sanskrit , IT , AI",
+                "2.Live lectures will be conducted, and in case you miss a session, recordings will be available to students in the Next Toppers app/website.",
+                "3.Classes will be scheduled according to your school timings.",
+                "4.There will be two classes per day, each lasting 1 hour 30 mins, timings will be shared in orientation session.",
+                "5.Every fifth class will be a dedicated doubt-solving session.",
+                "6.A weekly schedule will be provided for your convenience.",
+                "7.Class notes will be provided in PDF format after each class on the Next Toppers App/website.",
+                "8.Tests will be conducted to assess your progress.",
+                "9. Classes will commence on 1st December 2026 and the syllabus will be completed by mid January.",
+                "10. The entire course will remain accessible to you until your exams in 2027.",
+                "11.English, Hindi, Sanskrit and IT will be given recorded.",
+                "12.This course is non-transferable and non-refundable.",
+                "13. This Course is Without Brahmastra (₹999)"
+            ],
+            "footer_brand": "Next Toppers",
+            "footer_copyright": "Next Toppers All Rights Reserved, 2026"
+        },
+        "timetable": [
+            {
+                "id": "tt_main",
+                "title": "Time Table",
+                "image": "/assets/uploads/abhay-time-table.jpg"
+            },
+            {
+                "id": "tt_weekly",
+                "title": "Weekly Planner",
+                "image": "/assets/uploads/abhay-weekly-planner.jpg"
+            }
+        ],
+        "subjects": [
+            {
+                "id": "sub_it",
+                "title": "Information technology",
+                "icon": "/assets/img/subjects/it.svg",
+                "pdfs": 1,
+                "videos": 1,
+                "tests": 0,
+                "items": [],
+                "folders": []
+            },
+            {
+                "id": "sub_ai",
+                "title": "Artificial Intelligence",
+                "icon": "/assets/img/subjects/ai.svg",
+                "pdfs": 1,
+                "videos": 1,
+                "tests": 0,
+                "items": [],
+                "folders": []
+            },
+            {
+                "id": "sub_english",
+                "title": "English",
+                "icon": "/assets/img/subjects/english.svg",
+                "pdfs": 2,
+                "videos": 4,
+                "tests": 0,
+                "items": [],
+                "folders": []
+            },
+            {
+                "id": "sub_hindi",
+                "title": "Hindi",
+                "icon": "/assets/img/subjects/hindi.svg",
+                "pdfs": 3,
+                "videos": 2,
+                "tests": 0,
+                "items": [],
+                "folders": [
+                    {
+                        "id": "fld_hindi_a",
+                        "title": "Hindi Course A",
+                        "pdfs": 2,
+                        "videos": 1,
+                        "tests": 0,
+                        "items": [],
+                        "folders": [
+                            {
+                                "id": "fld_kshitij",
+                                "title": "Kshitij",
+                                "pdfs": 2,
+                                "videos": 1,
+                                "tests": 0,
+                                "items": [],
+                                "folders": [
+                                    {
+                                        "id": "fld_kshitij_mcqs",
+                                        "title": "MCQ's",
+                                        "pdfs": 1,
+                                        "videos": 0,
+                                        "tests": 0,
+                                        "items": [],
+                                        "folders": []
+                                    },
+                                    {
+                                        "id": "fld_kshitij_lectures",
+                                        "title": "Lectures",
+                                        "pdfs": 0,
+                                        "videos": 1,
+                                        "tests": 0,
+                                        "items": [],
+                                        "folders": []
+                                    },
+                                    {
+                                        "id": "fld_kshitij_notes",
+                                        "title": "Notes",
+                                        "pdfs": 1,
+                                        "videos": 0,
+                                        "tests": 0,
+                                        "items": [],
+                                        "folders": []
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        "id": "fld_hindi_b",
+                        "title": "Hindi Course B",
+                        "pdfs": 1,
+                        "videos": 1,
+                        "tests": 0,
+                        "items": [],
+                        "folders": [
+                            {
+                                "id": "fld_sparsh",
+                                "title": "Sparsh",
+                                "pdfs": 1,
+                                "videos": 1,
+                                "tests": 0,
+                                "items": [],
+                                "folders": []
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "sub_maths",
+                "title": "Maths",
+                "icon": "/assets/img/subjects/maths.svg",
+                "pdfs": 7,
+                "videos": 5,
+                "tests": 1,
+                "items": [],
+                "folders": []
+            },
+            {
+                "id": "sub_science",
+                "title": "Science",
+                "icon": "/assets/img/subjects/science.svg",
+                "pdfs": 7,
+                "videos": 5,
+                "tests": 2,
+                "items": [],
+                "folders": [
+                    {
+                        "id": "fld_sci_lecture",
+                        "title": "Lecture",
+                        "pdfs": 0,
+                        "videos": 5,
+                        "tests": 0,
+                        "items": [
+                            {
+                                "id": "lec_chem_3",
+                                "type": "video",
+                                "title": "Chemical Reaction L3",
+                                "badge": "Video",
+                                "image": "https://dylnd2lqy6eys.cloudfront.net/1770981347/admin_v2/content/thumbnail/3161586_148_App%20Thumbnails%202026%20%281%29.png",
+                                "url": ""
+                            },
+                            {
+                                "id": "lec_chem_2",
+                                "type": "video",
+                                "title": "Chemical Reaction L2",
+                                "badge": "Video",
+                                "image": "https://dylnd2lqy6eys.cloudfront.net/1770981347/admin_v2/content/thumbnail/4187020_148_App%20Thumbnails%202026.png",
+                                "url": "https://dbil3go8szhu6.cloudfront.net/file_library/videos/channel_vod_non_drm_hls/4944603/179657284315108210315/179657284315108210315_8210315.m3u8"
+                            },
+                            {
+                                "id": "lec_chem_1",
+                                "type": "video",
+                                "title": "Chemical Reaction L1",
+                                "badge": "1:31:20",
+                                "image": "https://dylnd2lqy6eys.cloudfront.net/1770981347/admin_v2/content/thumbnail/7634841_148_Screenshot%202026-12-05%20153527.png",
+                                "url": "https://dbil3go8szhu6.cloudfront.net/file_library/videos/channel_vod_non_drm_hls/4944397/179648858461348210315/179648858461348210315_8210315.m3u8"
+                            },
+                            {
+                                "id": "lec_life_2",
+                                "type": "video",
+                                "title": "Life Processes | L2",
+                                "badge": "1:43:19",
+                                "image": "https://dylnd2lqy6eys.cloudfront.net/1770981347/admin_v2/content/thumbnail/2258292_148_App%20Thumbnails%202026%20%282%29.png",
+                                "url": "https://dbil3go8szhu6.cloudfront.net/file_library/videos/channel_vod_non_drm_hls/4943687/179640238741538210315/179640238741538210315_8210315.m3u8"
+                            },
+                            {
+                                "id": "lec_life_1",
+                                "type": "video",
+                                "title": "Life Processes - L1",
+                                "badge": "Video",
+                                "image": "https://i.ytimg.com/vi/c-_3MgIwS48/hqdefault.jpg",
+                                "url": "https://www.youtube.com/live/c-_3MgIwS48?si=2crhUGXXvUUlqmgl"
+                            }
+                        ],
+                        "folders": []
+                    },
+                    {
+                        "id": "fld_sci_nyqs",
+                        "title": "NYQs",
+                        "pdfs": 2,
+                        "videos": 0,
+                        "tests": 0,
+                        "items": [],
+                        "folders": []
+                    },
+                    {
+                        "id": "fld_sci_notes",
+                        "title": "Notes",
+                        "pdfs": 5,
+                        "videos": 0,
+                        "tests": 0,
+                        "items": [],
+                        "folders": []
+                    },
+                    {
+                        "id": "fld_sci_test",
+                        "title": "Test",
+                        "pdfs": 0,
+                        "videos": 0,
+                        "tests": 2,
+                        "items": [],
+                        "folders": []
+                    }
+                ]
+            },
+            {
+                "id": "sub_sst",
+                "title": "Social Science",
+                "icon": "/assets/img/subjects/sst.svg",
+                "pdfs": 9,
+                "videos": 5,
+                "tests": 0,
+                "items": [],
+                "folders": [
+                    {
+                        "id": "fld_sst_pyqs",
+                        "title": "PYQs",
+                        "pdfs": 3,
+                        "videos": 0,
+                        "tests": 0,
+                        "items": [],
+                        "folders": []
+                    },
+                    {
+                        "id": "fld_sst_hw",
+                        "title": "Homework Solutions",
+                        "pdfs": 3,
+                        "videos": 0,
+                        "tests": 0,
+                        "items": [],
+                        "folders": []
+                    },
+                    {
+                        "id": "fld_sst_lecture",
+                        "title": "Lecture",
+                        "pdfs": 0,
+                        "videos": 5,
+                        "tests": 0,
+                        "items": [
+                            {
+                                "id": "sst_lec_5",
+                                "type": "video",
+                                "title": "The Rise of Nationalism in Europe +L2 Doubt Solving Class",
+                                "badge": "10 Dec 2026, 5:10 pm",
+                                "image": "https://dylnd2lqy6eys.cloudfront.net/1770981347/admin_v2/content/thumbnail/1601117_148_Screenshot%202026-12-10%20155056.png",
+                                "url": "https://dbil3go8szhu6.cloudfront.net/file_library/videos/channel_vod_non_drm_hls/4948800/179690800115701304992/179690800115701304992_1304992.m3u8"
+                            },
+                            {
+                                "id": "sst_lec_4",
+                                "type": "video",
+                                "title": "The Rise of Nationalism in Europe",
+                                "badge": "9 Dec 2026, 8:10 pm",
+                                "image": "https://dylnd2lqy6eys.cloudfront.net/1770981347/admin_v2/content/thumbnail/1369812_148_App%20Thumbnails%202026%20%2816%29.png",
+                                "url": "https://dbil3go8szhu6.cloudfront.net/file_library/videos/channel_vod_non_drm_hls/4947922/179683263527301304992/179683263527301304992_1304992.m3u8"
+                            },
+                            {
+                                "id": "sst_lec_3",
+                                "type": "video",
+                                "title": "Resources and Development",
+                                "badge": "9 Dec 2026, 10:39 am",
+                                "image": "https://dylnd2lqy6eys.cloudfront.net/1770981347/admin_v2/content/thumbnail/7559018_148_App%20Thumbnails%202026%20-%202026-12-09T103827.919.png",
+                                "url": "https://dylnd2lqy6eys.cloudfront.net/file_library/videos/vod_non_drm_ios/4946511/1796737405_3687037821421472/s/1796736955930_899349295698368800_video_VOD720p30.m3u8"
+                            },
+                            {
+                                "id": "sst_lec_2",
+                                "type": "video",
+                                "title": "Power Sharing",
+                                "badge": "7 Dec 2026, 5:18 pm",
+                                "image": "https://dylnd2lqy6eys.cloudfront.net/1770981347/admin_v2/content/thumbnail/2829924_148_App%20Thumbnails%202026%20%288%29.png",
+                                "url": "https://dbil3go8szhu6.cloudfront.net/file_library/videos/channel_vod_non_drm_hls/4945332/179664825974121304992/179664825974121304992_1304992.m3u8"
+                            },
+                            {
+                                "id": "sst_lec_1",
+                                "type": "video",
+                                "title": "Development - L1",
+                                "badge": "4 Dec 2026, 3:19 pm",
+                                "image": "https://i.ytimg.com/vi/5tHw6p_SLXg/hqdefault.jpg",
+                                "url": "https://www.youtube.com/live/5tHw6p_SLXg?si=2Icb_EeOKyHRRexs"
+                            }
+                        ],
+                        "folders": []
+                    },
+                    {
+                        "id": "fld_sst_notes",
+                        "title": "Notes",
+                        "pdfs": 3,
+                        "videos": 0,
+                        "tests": 0,
+                        "items": [],
+                        "folders": []
+                    }
+                ]
+            }
+        ],
+        "live": [
+            {
+                "id": "live_light_1",
+                "title": "LIGHT L1",
+                "date_label": "🗓 Start On: 10 Dec 2026",
+                "time_label": "8:30 PM",
+                "image": "https://dylnd2lqy6eys.cloudfront.net/1770981347/admin_v2/content/thumbnail/7369899_148_Screenshot%202026-12-10%20155320.png",
+                "subject": "",
+                "schedule": "🗓 Start On: 10 Dec 2026 · 8:30 PM",
+                "status": "upcoming",
+                "url": ""
+            }
+        ]
+    }
+]

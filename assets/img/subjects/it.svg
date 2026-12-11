@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="itg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f4c81"/>
+      <stop offset="100%" stop-color="#071e3d"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="16" fill="url(#itg)"/>
+  <path d="M12 30 H44 L54 40 M116 96 H82 L70 84 M20 100 H46" stroke="#38bdf8" stroke-width="2" fill="none" opacity="0.45"/>
+  <circle cx="54" cy="40" r="3" fill="#38bdf8" opacity="0.6"/>
+  <circle cx="70" cy="84" r="3" fill="#38bdf8" opacity="0.6"/>
+  <text x="64" y="57" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="18" fill="#facc15">Information</text>
+  <text x="64" y="80" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="18" fill="#facc15">Technology</text>
+</svg>

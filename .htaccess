@@ -1,0 +1,10 @@
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(data|includes)/ - [F,L]
+    RewriteRule ^router\.php$ - [F,L]
+    RewriteRule ^batch/?$ batch.php [L,QSA]
+    RewriteRule ^player/?$ player.php [L,QSA]
+    RewriteRule ^admin/?$ admin.php [L,QSA]
+</IfModule>

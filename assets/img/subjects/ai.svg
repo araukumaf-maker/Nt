@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="aig" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#132a3e"/>
+      <stop offset="100%" stop-color="#09131c"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="16" fill="url(#aig)"/>
+  <circle cx="26" cy="26" r="2" fill="#2dd4bf" opacity="0.5"/>
+  <circle cx="102" cy="28" r="2" fill="#2dd4bf" opacity="0.5"/>
+  <circle cx="96" cy="100" r="2.5" fill="#facc15" opacity="0.5"/>
+  <text x="64" y="57" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="20" fill="#fde047">Artificial</text>
+  <text x="64" y="80" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="18" fill="#fde047">Intelligence</text>
+</svg>
