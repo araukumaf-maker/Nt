@@ -82,10 +82,23 @@
         return './player.html?' + params.toString();
     }
 
+    const RECENT_CACHE_KEY = 'nt_recent_batches_cache_v1';
+
     let cachedBatchesPromise = null;
     function loadBatches() {
         if (!cachedBatchesPromise) {
-            cachedBatchesPromise = fetch('./data/batches.json', { cache: 'no-store' })
+            try {
+                const raw = localStorage.getItem(RECENT_CACHE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && Array.isArray(parsed.batches) && (Date.now() - Number(parsed.savedAt || 0)) < 180000) {
+                        cachedBatchesPromise = Promise.resolve(parsed.batches);
+                        return cachedBatchesPromise;
+                    }
+                }
+            } catch (_) {}
+
+            cachedBatchesPromise = fetch('./data/batches.json?t=' + Date.now(), { cache: 'no-store' })
                 .then(function (r) {
                     if (!r.ok) throw new Error('Failed to load batches');
                     return r.json();

@@ -4,6 +4,7 @@
     const PASSWORD_HASH = '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9';
     const SESSION_KEY = 'nt_static_admin_unlocked_v1';
     const GH_CFG_KEY = 'nt_static_admin_gh_v1';
+    const RECENT_CACHE_KEY = 'nt_recent_batches_cache_v1';
     const DEFAULT_GH = { owner: 'araukumaf-maker', repo: 'Nt', branch: 'main', token: '' };
     const TAG_PALETTE = {
         trending: '#D9A520',
@@ -138,6 +139,30 @@
 
     function setFlash(type, message) {
         state.flash = { type: type, message: message };
+        try {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        } catch (_) {}
+    }
+
+    function validateTokenFormat(tok) {
+        const clean = String(tok || '').trim();
+        if (!clean) return { ok: true, token: '' };
+        if (/^[a-z](github_pat_|ghp_|gho_)/i.test(clean)) {
+            return { ok: false, error: 'Your GitHub token has an extra letter before "github_pat_". Remove the extra character at the start and try again.' };
+        }
+        if (!/^(github_pat_|ghp_|gho_)/i.test(clean)) {
+            return { ok: false, error: 'Invalid GitHub token format. A fine-grained token must start with "github_pat_" (or classic "ghp_").' };
+        }
+        return { ok: true, token: clean };
+    }
+
+    function writeRecentBatchesCache(batches) {
+        try {
+            localStorage.setItem(RECENT_CACHE_KEY, JSON.stringify({
+                savedAt: Date.now(),
+                batches: batches,
+            }));
+        } catch (_) {}
     }
 
     function genId() {
@@ -338,29 +363,51 @@
         if (cfg.token) headers.Authorization = 'Bearer ' + cfg.token;
 
         try {
-            const apiUrl = 'https://api.github.com/repos/' + encodeURIComponent(cfg.owner) + '/' + encodeURIComponent(cfg.repo) + '/contents/data/batches.json?ref=' + encodeURIComponent(cfg.branch);
-            const res = await fetch(apiUrl, { headers: headers, cache: 'no-store' });
+            const apiUrl = 'https://api.github.com/repos/' + encodeURIComponent(cfg.owner) + '/' + encodeURIComponent(cfg.repo) + '/contents/data/batches.json?ref=' + encodeURIComponent(cfg.branch) + '&_ts=' + Date.now();
+            const res = await fetch(apiUrl, { headers: headers });
             if (res.ok) {
                 const payload = await res.json();
                 state.batchesSha = payload.sha || null;
                 const decoded = base64ToUtf8(payload.content || '');
                 const parsed = JSON.parse(decoded);
                 state.batches = Array.isArray(parsed) ? parsed : [];
-                return;
+                return true;
+            }
+            if (cfg.token) {
+                let errMsg = 'GitHub API error (' + res.status + ')';
+                try {
+                    const errJson = await res.json();
+                    if (errJson && errJson.message) errMsg = errJson.message;
+                } catch (_) {}
+                if (res.status === 401) {
+                    errMsg = 'Bad GitHub Token (401): check that your token starts with github_pat_ (no typos) and has not been revoked.';
+                } else if (res.status === 403) {
+                    errMsg = 'Token Permission Denied (403): enable "Contents: Read and write" on repository ' + cfg.owner + '/' + cfg.repo + '.';
+                }
+                setFlash('error', errMsg);
             }
         } catch (_) {}
 
-        const fallback = await fetch('./data/batches.json', { cache: 'no-store' });
-        if (fallback.ok) {
-            const data = await fallback.json();
-            state.batches = Array.isArray(data) ? data : [];
-        }
+        try {
+            const fallback = await fetch('./data/batches.json?t=' + Date.now(), { cache: 'no-store' });
+            if (fallback.ok) {
+                const data = await fallback.json();
+                state.batches = Array.isArray(data) ? data : [];
+            }
+        } catch (_) {}
+        return false;
     }
 
     async function commitBatches(newBatches, message) {
         const cfg = readGhConfig();
+        const tokCheck = validateTokenFormat(cfg.token);
         if (!cfg.token) {
-            setFlash('error', 'GitHub Token is required to save changes directly to ' + cfg.owner + '/' + cfg.repo + '. Add it in the GitHub Sync box above (or click Download JSON).');
+            setFlash('error', 'GitHub Token is required to save changes directly to ' + cfg.owner + '/' + cfg.repo + '. Add it in GitHub Direct Sync above.');
+            render();
+            return false;
+        }
+        if (!tokCheck.ok) {
+            setFlash('error', tokCheck.error);
             render();
             return false;
         }
@@ -377,11 +424,14 @@
 
         try {
             if (!state.batchesSha) {
-                const curRes = await fetch(apiUrl + '?ref=' + encodeURIComponent(cfg.branch), { headers: headers, cache: 'no-store' });
-                if (curRes.ok) {
-                    const curJson = await curRes.json();
-                    state.batchesSha = curJson.sha || null;
+                const curRes = await fetch(apiUrl + '?ref=' + encodeURIComponent(cfg.branch) + '&_ts=' + Date.now(), { headers: headers });
+                const curJson = await curRes.json().catch(function () { return {}; });
+                if (!curRes.ok) {
+                    if (curRes.status === 401) throw new Error('Bad GitHub Token (401): check for typos (e.g. extra letters before github_pat_) or regenerate your token.');
+                    if (curRes.status === 403) throw new Error('Token Permission Denied (403): ensure "Contents: Read and write" is enabled for ' + cfg.owner + '/' + cfg.repo + '.');
+                    throw new Error(curJson.message || 'GitHub read error (' + curRes.status + ')');
                 }
+                state.batchesSha = curJson.sha || null;
             }
 
             const contentB64 = utf8ToBase64(JSON.stringify(newBatches, null, 4) + '\n');
@@ -397,7 +447,7 @@
             });
 
             if (putRes.status === 409) {
-                const refreshRes = await fetch(apiUrl + '?ref=' + encodeURIComponent(cfg.branch), { headers: headers, cache: 'no-store' });
+                const refreshRes = await fetch(apiUrl + '?ref=' + encodeURIComponent(cfg.branch) + '&_ts=' + Date.now(), { headers: headers });
                 if (refreshRes.ok) {
                     const refreshJson = await refreshRes.json();
                     state.batchesSha = refreshJson.sha;
@@ -416,11 +466,16 @@
 
             const result = await putRes.json();
             if (!putRes.ok) {
+                if (putRes.status === 401) throw new Error('Bad GitHub Token (401): invalid or revoked token.');
+                if (putRes.status === 403 || putRes.status === 404) {
+                    throw new Error('GitHub Permission Error (' + putRes.status + '): ' + (result.message || 'Make sure token has Contents: Read and write on ' + cfg.owner + '/' + cfg.repo + '.'));
+                }
                 throw new Error(result.message || 'GitHub API error (' + putRes.status + ')');
             }
 
             state.batches = newBatches;
             state.batchesSha = (result.content && result.content.sha) ? result.content.sha : state.batchesSha;
+            writeRecentBatchesCache(newBatches);
             setBusy(false);
             return true;
         } catch (err) {
@@ -565,16 +620,24 @@
                 return;
             }
             if (tokenInput) {
-                cfg.token = tokenInput;
+                const check = validateTokenFormat(tokenInput);
+                if (!check.ok) {
+                    state.loginError = check.error;
+                    renderLoginView();
+                    return;
+                }
+                cfg.token = check.token;
                 saveGhConfig(cfg);
             }
             sessionStorage.setItem(SESSION_KEY, '1');
             state.unlocked = true;
             state.loginError = '';
-            setFlash('success', cfg.token ? 'Logged in and connected to GitHub.' : 'Logged in (read-only until GitHub Token is set).');
             setBusy(true, 'Loading batches from GitHub...');
-            await fetchBatchesFromGitHub();
+            const ok = await fetchBatchesFromGitHub();
             setBusy(false);
+            if (!state.flash) {
+                setFlash('success', (cfg.token && ok) ? 'Logged in and connected to GitHub.' : 'Logged in (read-only until valid GitHub Token is set).');
+            }
             render();
         });
     }
@@ -1570,16 +1633,25 @@
         document.getElementById('ghSettingsForm').addEventListener('submit', async function (e) {
             e.preventDefault();
             const fd = new FormData(e.target);
+            const rawToken = String(fd.get('token') || '').trim();
+            const check = validateTokenFormat(rawToken);
+            if (!check.ok) {
+                setFlash('error', check.error);
+                render();
+                return;
+            }
             saveGhConfig({
                 owner: String(fd.get('owner') || DEFAULT_GH.owner).trim(),
                 repo: String(fd.get('repo') || DEFAULT_GH.repo).trim(),
                 branch: String(fd.get('branch') || DEFAULT_GH.branch).trim(),
-                token: String(fd.get('token') || '').trim(),
+                token: check.token,
             });
             setBusy(true, 'Syncing with GitHub...');
-            await fetchBatchesFromGitHub();
+            const ok = await fetchBatchesFromGitHub();
             setBusy(false);
-            setFlash('success', 'GitHub settings saved & synced.');
+            if (!state.flash) {
+                setFlash('success', ok ? 'GitHub settings saved & synced.' : 'Settings saved (read-only — add token to save live).');
+            }
             render();
         });
 
