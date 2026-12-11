@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NTabhay.cc — Batches</title>
+    <link rel="stylesheet" href="./assets/css/style.css">
+</head>
+<body data-static-page="home">
+<header class="topbar">
+    <div class="container topbar-inner">
+        <a href="./" class="brand" aria-label="NTabhay.cc Home">
+            <span class="brand-badge" aria-hidden="true">NT</span>
+            <span class="brand-text">NTabhay<span class="brand-tld">.cc</span></span>
+        </a>
+        <div class="topbar-search-slot">
+            <form class="search-form" id="batchSearchForm" role="search" action="./" method="get">
+                <span class="search-icon" aria-hidden="true">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8" />
+                        <path d="m21 21-4.3-4.3" />
+                    </svg>
+                </span>
+                <input
+                    type="text"
+                    id="batchSearchInput"
+                    name="q"
+                    class="search-input"
+                    value=""
+                    placeholder="Search batches..."
+                    aria-label="Search batches"
+                    autocomplete="off"
+                    enterkeyhint="search"
+                >
+                <button type="button" id="batchSearchClear" class="search-clear" aria-label="Clear search">&times;</button>
+            </form>
+        </div>
+        <div class="topbar-actions"></div>
+    </div>
+</header>
+
+<main class="main-content">
+    <div class="container">
+        <div class="section-header">
+            <h1 class="section-title">Batches</h1>
+            <div class="filter-pills" id="homeFilterPills" role="tablist" aria-label="Filter batches by category" hidden></div>
+        </div>
+
+        <div class="empty-state" id="emptyNoBatches" hidden>
+            <h2>No batches yet</h2>
+            <p>Batches will appear here soon.</p>
+        </div>
+
+        <section class="batches-grid" id="batchesGrid" aria-label="Available batches"></section>
+
+        <div class="empty-state search-empty-state" id="searchEmptyState" aria-live="polite">
+            <h2>No matching batches</h2>
+            <p id="searchEmptyText">No batches match your search.</p>
+            <button type="button" class="btn btn-secondary btn-sm" id="searchResetBtn" style="margin-top: 14px;">Clear search</button>
+        </div>
+    </div>
+</main>
+
+<footer class="site-footer">
+    <div class="container footer-inner">
+        <span>&copy; 2026 NTabhay.cc</span>
+        <a href="./" class="footer-admin-link">All Batches</a>
+    </div>
+</footer>
+<script src="./assets/js/static-app.js"></script>
+<script src="./assets/js/bg-audio.js"></script>
+</body>
+</html>

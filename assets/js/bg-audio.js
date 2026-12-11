@@ -250,7 +250,11 @@
         });
     }
 
-    // Keep audio uninterrupted when navigating between / and /batch.php pages
+    // Keep audio uninterrupted when navigating between home and batch pages (PHP & GitHub Pages)
+    function isSoftRoutePathname(pathname) {
+        return pathname === '/' || /^\/(?:[^/]+\/)?(?:index\.(?:php|html)|batch(?:\.(?:php|html))?)?$/i.test(pathname);
+    }
+
     function canSoftNavigate(anchor) {
         if (!anchor || anchor.target === '_blank' || anchor.hasAttribute('download')) return false;
         const href = anchor.getAttribute('href') || '';
@@ -262,7 +266,7 @@
             return false;
         }
         if (url.origin !== window.location.origin) return false;
-        return url.pathname === '/' || url.pathname === '/index.php' || url.pathname === '/batch' || url.pathname === '/batch.php';
+        return isSoftRoutePathname(url.pathname);
     }
 
     function executePageScripts(doc) {
@@ -302,6 +306,9 @@
                 }
                 window.scrollTo(0, 0);
                 executePageScripts(doc);
+                if (typeof window.ntInitStaticPage === 'function') {
+                    window.ntInitStaticPage();
+                }
             })
             .catch(function () {
                 window.location.href = urlStr;
@@ -318,8 +325,7 @@
 
     window.addEventListener('popstate', function () {
         if (!audioEl || !currentState) return;
-        const p = window.location.pathname;
-        if (p === '/' || p === '/index.php' || p === '/batch' || p === '/batch.php') {
+        if (isSoftRoutePathname(window.location.pathname)) {
             swapPage(window.location.href, false);
         } else {
             window.location.reload();

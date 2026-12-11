@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lecture Player — NTabhay.cc</title>
+    <link rel="stylesheet" href="./assets/css/style.css">
+</head>
+<body data-static-page="player">
+<div id="playerMissingState" hidden>
+    <header class="topbar topbar-dark">
+        <div class="container topbar-inner">
+            <a href="./" class="brand brand-logo-link" aria-label="NTabhay.cc Home">
+                <img src="./assets/uploads/next-toppers-logo.jpg" alt="Next Toppers" class="brand-logo-img">
+            </a>
+            <div class="topbar-actions">
+                <a href="./" class="nav-pill nav-pill-dark">All Batches</a>
+            </div>
+        </div>
+    </header>
+    <main class="main-content">
+        <div class="container">
+            <div class="empty-state">
+                <h2>Lecture stream not available</h2>
+                <p>This lecture does not have an .m3u8 video link yet or the link is invalid.</p>
+                <a href="./" class="btn btn-primary btn-sm" style="margin-top: 16px;">Back to Batches</a>
+            </div>
+        </div>
+    </main>
+</div>
+
+<main class="player-screen" id="playerScreen">
+    <div class="hls-stage controls-visible" id="playerStage" tabindex="0">
+        <video
+            id="ntVideo"
+            class="hls-video"
+            playsinline
+            preload="metadata"
+        ></video>
+
+        <!-- Single-tap toggle & double-tap seek gesture surface -->
+        <div class="hls-gesture-layer" id="gestureLayer">
+            <div class="hls-seek-ripple is-left" id="seekRippleLeft" aria-hidden="true">-10s</div>
+            <div class="hls-seek-ripple is-right" id="seekRippleRight" aria-hidden="true">+10s</div>
+        </div>
+
+        <!-- Buffering Spinner -->
+        <div class="hls-spinner-wrap" id="playerSpinner" hidden aria-hidden="true">
+            <div class="hls-spinner"></div>
+        </div>
+
+        <!-- Press-and-Hold 2x Speed Pill -->
+        <div class="hls-hold-badge" id="holdSpeedBadge" hidden aria-live="polite">
+            <span>2x Speed &raquo;</span>
+        </div>
+
+        <!-- Background Audio Status Toast -->
+        <div class="hls-bg-toast" id="bgAudioToast" hidden aria-live="polite"></div>
+
+        <!-- Error Overlay -->
+        <div class="hls-error-overlay" id="playerError" hidden>
+            <p id="playerErrorText">Unable to load the video stream.</p>
+            <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+                <button type="button" class="btn btn-primary btn-sm" id="playerRetryBtn">Retry Stream</button>
+                <a href="./" class="btn btn-secondary btn-sm" id="errorBackLink">Back</a>
+            </div>
+        </div>
+
+        <!-- Top Overlay inside player -->
+        <div class="hls-overlay-top">
+            <div class="hls-top-left">
+                <a href="./" class="hls-back-pill" id="playerBackLink" aria-label="Back to lectures">&lsaquo; Back</a>
+                <div class="hls-overlay-title" id="playerOverlayTitle">Lecture</div>
+            </div>
+            <div class="hls-overlay-badges">
+                <span class="hls-pill-badge" id="overlayQualityBadge">Auto</span>
+                <span class="hls-pill-badge" id="overlaySpeedBadge">1x</span>
+            </div>
+        </div>
+
+        <!-- Center Controls -->
+        <div class="hls-overlay-center">
+            <button type="button" class="hls-center-btn" id="centerBackBtn" aria-label="Rewind 10 seconds" title="-10s">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                    <path d="M3 3v5h5" />
+                </svg>
+                <span>10</span>
+            </button>
+            <button type="button" class="hls-play-hero" id="centerPlayBtn" aria-label="Play or Pause">
+                <svg class="icon-play" width="30" height="30" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M8 5v14l11-7z" />
+                </svg>
+                <svg class="icon-pause" width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+                    <rect x="6" y="4" width="4" height="16" rx="1.2" />
+                    <rect x="14" y="4" width="4" height="16" rx="1.2" />
+                </svg>
+            </button>
+            <button type="button" class="hls-center-btn" id="centerFwdBtn" aria-label="Forward 10 seconds" title="+10s">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12a9 9 0 1 1-3-6.7L21 8" />
+                    <path d="M21 3v5h-5" />
+                </svg>
+                <span>10</span>
+            </button>
+        </div>
+
+        <!-- Speed & Quality Popovers -->
+        <div class="hls-popover" id="speedMenu" hidden role="menu" aria-label="Playback speed">
+            <div class="hls-popover-title">Playback Speed</div>
+            <button type="button" class="hls-popover-item" data-speed="0.5"><span>0.5x</span></button>
+            <button type="button" class="hls-popover-item" data-speed="0.75"><span>0.75x</span></button>
+            <button type="button" class="hls-popover-item is-active" data-speed="1"><span>1x</span></button>
+            <button type="button" class="hls-popover-item" data-speed="1.25"><span>1.25x</span></button>
+            <button type="button" class="hls-popover-item" data-speed="1.5"><span>1.5x</span></button>
+            <button type="button" class="hls-popover-item" data-speed="2"><span>2x</span></button>
+        </div>
+
+        <div class="hls-popover" id="qualityMenu" hidden role="menu" aria-label="Video quality">
+            <div class="hls-popover-title">Quality</div>
+            <div id="qualityMenuItems">
+                <button type="button" class="hls-popover-item is-active" data-level="-1">
+                    <span>Auto</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Bottom Controls -->
+        <div class="hls-overlay-bottom">
+            <div class="hls-progress-track" id="progressTrack" role="slider" aria-label="Seek video" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <div class="hls-progress-buffered" id="progressBuffered"></div>
+                <div class="hls-progress-played" id="progressPlayed"></div>
+                <div class="hls-progress-thumb" id="progressThumb"></div>
+            </div>
+
+            <div class="hls-controls-row">
+                <div class="hls-controls-left">
+                    <button type="button" class="hls-ctrl-btn" id="bottomPlayBtn" aria-label="Play or Pause">
+                        <svg class="icon-play" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M8 5v14l11-7z" />
+                        </svg>
+                        <svg class="icon-pause" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                            <rect x="6" y="4" width="4" height="16" rx="1.2" />
+                            <rect x="14" y="4" width="4" height="16" rx="1.2" />
+                        </svg>
+                    </button>
+                    <button type="button" class="hls-ctrl-btn hls-ctrl-text" id="bottomBackBtn" title="Rewind 10s">-10s</button>
+                    <button type="button" class="hls-ctrl-btn hls-ctrl-text" id="bottomFwdBtn" title="Forward 10s">+10s</button>
+                    <button type="button" class="hls-ctrl-btn" id="muteBtn" aria-label="Mute or Unmute">
+                        <svg class="icon-vol" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                            <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+                        </svg>
+                        <svg class="icon-muted" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                            <line x1="23" y1="9" x2="17" y2="15" />
+                            <line x1="17" y1="9" x2="23" y2="15" />
+                        </svg>
+                    </button>
+                    <span class="hls-time-label" id="timeDisplay">00:00 / 00:00</span>
+                </div>
+
+                <div class="hls-controls-right">
+                    <button type="button" class="hls-ctrl-btn hls-ctrl-pill" id="speedMenuBtn" aria-haspopup="true" aria-expanded="false">1x</button>
+                    <button type="button" class="hls-ctrl-btn hls-ctrl-pill" id="qualityMenuBtn" aria-haspopup="true" aria-expanded="false">Auto</button>
+                    <button type="button" class="hls-ctrl-btn" id="headphoneBtn" aria-label="Background Audio Mode" aria-pressed="false" title="Play audio in background across pages">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 18v-6a9 9 0 0 1 18 0v6" />
+                            <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3z" />
+                            <path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" />
+                        </svg>
+                    </button>
+                    <button type="button" class="hls-ctrl-btn" id="pipBtn" aria-label="Picture in Picture" title="Picture-in-Picture" hidden>
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2" y="4" width="20" height="16" rx="2" />
+                            <rect x="12" y="11" width="8" height="6" rx="1" fill="currentColor" />
+                        </svg>
+                    </button>
+                    <button type="button" class="hls-ctrl-btn" id="fullscreenBtn" aria-label="Toggle Fullscreen" title="Fullscreen">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M8 3H5a2 2 0 0 0-2 2v3" />
+                            <path d="M21 8V5a2 2 0 0 0-2-2h-3" />
+                            <path d="M3 16v3a2 2 0 0 0 2 2h3" />
+                            <path d="M16 21h3a2 2 0 0 0 2-2v-3" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"></script>
+<script src="./assets/js/static-app.js"></script>
+<script src="./assets/js/static-player.js"></script>
+</body>
+</html>
