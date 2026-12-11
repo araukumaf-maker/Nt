@@ -468,7 +468,11 @@
             if (!putRes.ok) {
                 if (putRes.status === 401) throw new Error('Bad GitHub Token (401): invalid or revoked token.');
                 if (putRes.status === 403 || putRes.status === 404) {
-                    throw new Error('GitHub Permission Error (' + putRes.status + '): ' + (result.message || 'Make sure token has Contents: Read and write on ' + cfg.owner + '/' + cfg.repo + '.'));
+                    throw new Error(
+                        'GitHub Permission Error (' + putRes.status + ': ' + (result.message || 'Forbidden') + '). ' +
+                        'Your token lacks write access to ' + cfg.owner + '/' + cfg.repo + '. ' +
+                        'Either create a Classic token with "public_repo" / "repo" checked, OR in your Fine-grained token set Repository access = "Only select repositories -> ' + cfg.repo + '" AND Repository permissions -> Contents = "Read and write".'
+                    );
                 }
                 throw new Error(result.message || 'GitHub API error (' + putRes.status + ')');
             }
@@ -715,7 +719,7 @@
                   '    <div class="form-group"><label class="form-label">Thumbnail URL (optional)</label><input type="text" name="item_image" class="form-control" placeholder="https://..."></div>' +
                   '    <div class="form-group"><label class="form-label">Or Upload Thumbnail</label><input type="file" name="item_thumb_file" class="form-control" accept="image/jpeg,image/png,image/webp,image/gif"></div>' +
                   '  </div>' +
-                  '  <div class="form-group"><label class="form-label">M3U8 Stream Link (.m3u8) or YouTube Link</label><input type="url" name="item_url" class="form-control" placeholder="https://.../playlist.m3u8"></div>' +
+                  '  <div class="form-group"><label class="form-label">M3U8 Stream Link (.m3u8) or YouTube Link</label><input type="text" name="item_url" class="form-control" placeholder="https://.../playlist.m3u8"></div>' +
                   '  <button type="submit" class="btn btn-primary btn-sm">Add Lecture</button>' +
                   '</form>' +
                   '<details style="margin-bottom:16px;">' +
