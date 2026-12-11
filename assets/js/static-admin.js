@@ -1003,12 +1003,45 @@
         });
     }
 
+    function collectBatchFolderOptions(batch) {
+        const options = [];
+        function walk(folders, subId, prefix, pathIds) {
+            (folders || []).forEach(function (fld) {
+                if (!fld || !fld.id || !fld.title) return;
+                const nextPath = pathIds.concat([fld.id]);
+                const label = prefix + ' › ' + fld.title;
+                options.push({ value: subId + '|' + nextPath.join(','), label: label });
+                if (Array.isArray(fld.folders) && fld.folders.length) {
+                    walk(fld.folders, subId, label, nextPath);
+                }
+            });
+        }
+        (batch.subjects || []).forEach(function (sub) {
+            if (!sub || !sub.id || !sub.title) return;
+            if (!Array.isArray(sub.folders) || sub.folders.length === 0) {
+                options.push({ value: sub.id + '|', label: sub.title + ' (Subject)' });
+            } else {
+                walk(sub.folders, sub.id, sub.title, []);
+            }
+        });
+        return options;
+    }
+
     function renderManageBatchView(batch) {
         const mId = batch.id;
         const ov = batch.overview || {};
         const timetable = Array.isArray(batch.timetable) ? batch.timetable : [];
         const subjects = Array.isArray(batch.subjects) ? batch.subjects : [];
         const liveList = Array.isArray(batch.live) ? batch.live : [];
+        const folderOptions = collectBatchFolderOptions(batch);
+        const folderLabelMap = {};
+        folderOptions.forEach(function (opt) { folderLabelMap[opt.value] = opt.label; });
+
+        function renderFolderOptionsHtml(selectedVal) {
+            return folderOptions.map(function (opt) {
+                return '<option value="' + esc(opt.value) + '"' + (selectedVal === opt.value ? ' selected' : '') + '>' + esc(opt.label) + '</option>';
+            }).join('');
+        }
 
         const ttHtml = timetable.map(function (tt, idx) {
             return (
@@ -1085,26 +1118,45 @@
             const metaLine = (s.date_label || s.time_label)
                 ? (s.date_label || '') + (s.date_label && s.time_label ? ' · ' : '') + (s.time_label || '')
                 : (s.schedule || '');
+            const savedTarget = s.target_folder || '';
+            const targetLabel = savedTarget && folderLabelMap[savedTarget] ? folderLabelMap[savedTarget] : '';
             return (
                 '<div class="admin-item">' +
                 '  <div class="admin-item-row">' +
                 (s.image ? '<img src="' + esc(displayUrl(s.image)) + '" alt="' + esc(s.title) + '" class="admin-item-thumb" loading="lazy">' : '') +
                 '    <div class="admin-item-meta">' +
                 '      <span class="live-badge ' + (s.status === 'live' ? 'is-live' : 'is-upcoming') + '">' + (s.status === 'live' ? '● LIVE NOW' : 'Upcoming') + '</span>' +
+                (targetLabel ? '<span class="resource-badge" style="margin-left:6px; background:rgba(16,185,129,0.12); color:var(--green);">Folder: ' + esc(targetLabel) + '</span>' : '') +
                 '      <div class="admin-item-title" style="margin-top:6px;">' + esc(s.title) + '</div>' +
                 '      <div class="admin-item-url">' + esc(metaLine) + (s.url ? ' · ' + esc(s.url) : '') + '</div>' +
                 '    </div>' +
                 '    <div class="admin-item-actions">' +
-                '      <button type="button" class="btn btn-secondary btn-sm js-live-toggle" data-id="' + esc(s.id) + '">Toggle Live</button>' +
+                '      <button type="button" class="btn btn-primary btn-sm js-edit-toggle" data-target="live-complete-' + esc(s.id) + '">Complete &amp; Move</button>' +
                 '      <button type="button" class="btn btn-secondary btn-sm js-edit-toggle" data-target="live-edit-' + esc(s.id) + '">Edit</button>' +
+                '      <button type="button" class="btn btn-secondary btn-sm js-live-toggle" data-id="' + esc(s.id) + '">Toggle Live</button>' +
                 '      <button type="button" class="btn btn-danger btn-sm js-live-del" data-id="' + esc(s.id) + '">Remove</button>' +
                 '    </div>' +
                 '  </div>' +
+                '  <form class="admin-edit-form js-live-complete" data-id="' + esc(s.id) + '" id="live-complete-' + esc(s.id) + '">' +
+                '    <div class="admin-edit-grid">' +
+                '      <div class="form-group"><label class="form-label">Move into Subject / Folder</label><select name="target_folder" class="form-control" required><option value="">Choose destination folder...</option>' + renderFolderOptionsHtml(savedTarget) + '</select></div>' +
+                '      <div class="form-group"><label class="form-label">Recording URL (.m3u8 or YouTube)</label><input type="text" name="live_url" class="form-control" value="' + esc(s.url || '') + '" placeholder="https://.../playlist.m3u8"></div>' +
+                '    </div>' +
+                '    <div class="admin-edit-grid">' +
+                '      <div class="form-group"><label class="form-label">Badge / Duration Label</label><input type="text" name="live_badge" class="form-control" value="Video" placeholder="Video or 1:30:00"></div>' +
+                '      <div class="form-group"><label class="form-label">Insert Position in Folder</label><select name="position" class="form-control"><option value="top">Add to top (latest)</option><option value="bottom">Add to bottom</option></select></div>' +
+                '    </div>' +
+                '    <div style="display:flex; gap:8px; flex-wrap:wrap;">' +
+                '      <button type="submit" class="btn btn-primary btn-sm">Complete &amp; Move to Folder</button>' +
+                '      <button type="button" class="btn btn-secondary btn-sm js-edit-cancel">Cancel</button>' +
+                '    </div>' +
+                '  </form>' +
                 '  <form class="admin-edit-form js-live-upd" data-id="' + esc(s.id) + '" id="live-edit-' + esc(s.id) + '">' +
                 '    <div class="admin-edit-grid">' +
                 '      <div class="form-group"><label class="form-label">Title</label><input type="text" name="live_title" class="form-control" value="' + esc(s.title) + '" required></div>' +
                 '      <div class="form-group"><label class="form-label">Stream / Join URL (.m3u8 or Link)</label><input type="text" name="live_url" class="form-control" value="' + esc(s.url || '') + '" placeholder="https://.../playlist.m3u8"></div>' +
                 '    </div>' +
+                '    <div class="form-group"><label class="form-label">Destination Folder After Complete (optional)</label><select name="target_folder" class="form-control"><option value="">None selected</option>' + renderFolderOptionsHtml(savedTarget) + '</select></div>' +
                 '    <div style="display:flex; gap:8px;">' +
                 '      <button type="submit" class="btn btn-primary btn-sm">Save</button>' +
                 '      <button type="button" class="btn btn-secondary btn-sm js-edit-cancel">Cancel</button>' +
@@ -1174,7 +1226,7 @@
             '  <code class="format-chip">DOUBT SOLVING CLASS | 🗓 Started: 10 Dec 2026 | 5:10 PM | https://dylnd2lqy6eys.cloudfront.net/1770981347/admin_v2/content/thumbnail/1601117_148_Screenshot%202026-12-10%20155056.png</code>' +
             '  <form id="addLiveLinesForm" style="margin-bottom:14px;">' +
             '    <div class="form-group"><label class="form-label" for="liveLines">Live Class Line(s)</label><textarea id="liveLines" name="live_lines" class="form-control form-textarea" placeholder="DOUBT SOLVING CLASS | 🗓 Started: 10 Dec 2026 | 5:10 PM | https://..." required>' + esc(state.draftLiveLines) + '</textarea></div>' +
-            '    <div class="admin-toolbar"><select name="position" class="form-control" style="max-width:180px;"><option value="top">Add to top</option><option value="bottom">Add to bottom</option></select><button type="submit" class="btn btn-primary">Add Live Class(es)</button></div>' +
+            '    <div class="admin-toolbar"><select name="position" class="form-control" style="max-width:160px;"><option value="top">Add to top</option><option value="bottom">Add to bottom</option></select><select name="target_folder" class="form-control" style="flex:1; min-width:200px;"><option value="">Folder after complete (optional)</option>' + renderFolderOptionsHtml('') + '</select><button type="submit" class="btn btn-primary">Add Live Class(es)</button></div>' +
             '  </form>' +
             '  <div id="liveSessionPreviewBox" class="live-preview-box" aria-live="polite" style="margin-bottom:14px;"></div>' +
             '  <details style="margin-bottom:16px; border-top:1px solid var(--border); padding-top:12px;">' +
@@ -1192,7 +1244,10 @@
             '        <div class="form-group"><label class="form-label">Upload Thumbnail (optional)</label><input type="file" name="live_thumb_file" class="form-control" accept="image/jpeg,image/png,image/webp,image/gif"></div>' +
             '        <div class="form-group"><label class="form-label">Or Thumbnail URL</label><input type="text" name="live_image" class="form-control" placeholder="https://..."></div>' +
             '      </div>' +
-            '      <div class="form-group"><label class="form-label">Stream / Join URL (optional)</label><input type="text" name="live_url" class="form-control" placeholder="https://..."></div>' +
+            '      <div class="admin-edit-grid">' +
+            '        <div class="form-group"><label class="form-label">Stream / Join URL (optional)</label><input type="text" name="live_url" class="form-control" placeholder="https://..."></div>' +
+            '        <div class="form-group"><label class="form-label">Move to Subject Folder After Complete (optional)</label><select name="target_folder" class="form-control"><option value="">Select folder later...</option>' + renderFolderOptionsHtml('') + '</select></div>' +
+            '      </div>' +
             '      <button type="submit" class="btn btn-primary btn-sm">Add Live Session</button>' +
             '    </form>' +
             '  </details>' +
@@ -1403,10 +1458,12 @@
             state.draftLiveLines = raw;
             const lines = raw.split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
             const pos = String(fd.get('position') || 'top');
+            const targetFolder = String(fd.get('target_folder') || '').trim();
             const parsed = [];
             for (let i = 0; i < lines.length; i++) {
                 const res = parseLiveLine(lines[i]);
                 if (!res.ok) { setFlash('error', 'Line ' + (i + 1) + ': ' + res.error); render(); return; }
+                if (targetFolder) res.live.target_folder = targetFolder;
                 parsed.push(res.live);
             }
             if (parsed.length === 0) return;
@@ -1429,6 +1486,7 @@
             const timeLabel = String(fd.get('live_time') || '').trim();
             let image = String(fd.get('live_image') || '').trim();
             const url = String(fd.get('live_url') || '').trim();
+            const targetFolder = String(fd.get('target_folder') || '').trim();
             const thumbFile = fd.get('live_thumb_file');
             if (thumbFile && thumbFile.size > 0) {
                 const up = await uploadFileToGitHub(thumbFile, 'live', 'image');
@@ -1448,6 +1506,7 @@
                 schedule: [dateLabel, timeLabel].filter(Boolean).join(' · '),
                 status: status,
                 url: url,
+                target_folder: targetFolder,
             });
             if (await commitBatches(next, 'Add live session ' + title)) {
                 setFlash('success', 'Live session added.');
@@ -1470,6 +1529,70 @@
             });
         });
 
+        rootEl.querySelectorAll('.js-live-complete').forEach(function (form) {
+            form.addEventListener('submit', async function (e) {
+                e.preventDefault();
+                const id = form.getAttribute('data-id');
+                const fd = new FormData(form);
+                const targetFolder = String(fd.get('target_folder') || '').trim();
+                const rawUrl = String(fd.get('live_url') || '').trim();
+                const badge = String(fd.get('live_badge') || '').trim() || 'Video';
+                const pos = String(fd.get('position') || 'top');
+
+                const parts = targetFolder.split('|');
+                const subId = (parts[0] || '').trim();
+                const pathIds = parseFolderPath(parts[1] || '');
+                const next = cloneBatches();
+                const bIdx = findById(next, mId);
+                const lIdx = findById(next[bIdx].live, id);
+                const sIdx = findById(next[bIdx].subjects, subId);
+                if (lIdx === -1 || sIdx === -1) {
+                    setFlash('error', 'Select a valid Subject / Folder destination.');
+                    render();
+                    return;
+                }
+
+                const session = next[bIdx].live[lIdx];
+                const finalUrl = rawUrl || session.url || '';
+                const movedItem = {
+                    id: 'lec_' + genId(),
+                    type: 'video',
+                    title: session.title,
+                    badge: badge,
+                    image: session.image || '',
+                    url: finalUrl,
+                };
+
+                let destLabel = next[bIdx].subjects[sIdx].title;
+                if (pathIds.length === 0) {
+                    if (!Array.isArray(next[bIdx].subjects[sIdx].items)) next[bIdx].subjects[sIdx].items = [];
+                    if (pos === 'bottom') next[bIdx].subjects[sIdx].items.push(movedItem);
+                    else next[bIdx].subjects[sIdx].items.unshift(movedItem);
+                    syncItemCounts(next[bIdx].subjects[sIdx]);
+                } else {
+                    const resolved = resolveFolderTrail(next[bIdx].subjects[sIdx].folders, pathIds);
+                    if (!resolved.ok) {
+                        setFlash('error', 'Selected destination folder not found.');
+                        render();
+                        return;
+                    }
+                    destLabel += ' › ' + resolved.trail.map(function (f) { return f.title; }).join(' › ');
+                    mutateFolderAtPath(next[bIdx].subjects[sIdx].folders, pathIds, function (f) {
+                        if (!Array.isArray(f.items)) f.items = [];
+                        if (pos === 'bottom') f.items.push(movedItem);
+                        else f.items.unshift(movedItem);
+                        syncItemCounts(f);
+                    });
+                }
+
+                next[bIdx].live.splice(lIdx, 1);
+                if (await commitBatches(next, 'Move completed live "' + session.title + '" to ' + destLabel)) {
+                    setFlash('success', 'Completed "' + session.title + '" and moved to ' + destLabel + '.');
+                    render();
+                }
+            });
+        });
+
         rootEl.querySelectorAll('.js-live-upd').forEach(function (form) {
             form.addEventListener('submit', async function (e) {
                 e.preventDefault();
@@ -1477,12 +1600,14 @@
                 const fd = new FormData(form);
                 const title = String(fd.get('live_title') || '').trim();
                 const url = String(fd.get('live_url') || '').trim();
+                const targetFolder = String(fd.get('target_folder') || '').trim();
                 const next = cloneBatches();
                 const bIdx = findById(next, mId);
                 const lIdx = findById(next[bIdx].live, id);
                 if (lIdx !== -1) {
                     if (title) next[bIdx].live[lIdx].title = title;
                     next[bIdx].live[lIdx].url = url;
+                    next[bIdx].live[lIdx].target_folder = targetFolder;
                 }
                 if (await commitBatches(next, 'Update live session ' + title)) {
                     setFlash('success', 'Live session updated.');

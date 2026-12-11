@@ -762,6 +762,7 @@ function nt_handle_admin_post(): array
     if ($action === 'add_live_lines') {
         $rawText = (string) ($_POST['live_lines'] ?? '');
         $position = (string) ($_POST['position'] ?? 'top');
+        $targetFolder = trim((string) ($_POST['target_folder'] ?? ''));
         $rawLines = preg_split('/\R/', $rawText) ?: [];
         $parsedLive = [];
         $lineErrors = [];
@@ -773,7 +774,11 @@ function nt_handle_admin_post(): array
             }
             $res = nt_parse_live_line($trimmed);
             if ($res['ok']) {
-                $parsedLive[] = $res['live'];
+                $liveItem = $res['live'];
+                if ($targetFolder !== '') {
+                    $liveItem['target_folder'] = $targetFolder;
+                }
+                $parsedLive[] = $liveItem;
             } else {
                 $lineErrors[] = 'Line ' . ($idx + 1) . ': ' . $res['error'];
             }
@@ -804,6 +809,7 @@ function nt_handle_admin_post(): array
         $liveDate = trim((string) ($_POST['live_date'] ?? ''));
         $liveTime = trim((string) ($_POST['live_time'] ?? ''));
         $liveStatus = ($_POST['live_status'] ?? '') === 'live' ? 'live' : 'upcoming';
+        $targetFolder = trim((string) ($_POST['target_folder'] ?? ''));
         $rawImage = trim((string) ($_POST['live_image'] ?? ''));
         $liveImage = $rawImage === '' ? '' : (nt_validate_image_url($rawImage) ?? '');
         $rawUrl = trim((string) ($_POST['live_url'] ?? ''));
@@ -831,10 +837,111 @@ function nt_handle_admin_post(): array
             'schedule' => trim($liveDate . ($liveDate !== '' && $liveTime !== '' ? ' · ' : '') . $liveTime),
             'status' => $liveStatus,
             'url' => $liveUrl ?? '',
+            'target_folder' => $targetFolder,
         ];
         nt_save_batches($batches)
             ? nt_admin_redirect('success', 'Live session added.', $batchId, 'sec-live')
             : nt_admin_redirect('error', 'Failed to add live session.', $batchId, 'sec-live');
+    }
+
+    if ($action === 'update_live') {
+        $liveId = trim((string) ($_POST['live_id'] ?? ''));
+        $liveIdx = nt_find_item_index($batches[$index]['live'], $liveId);
+        if ($liveIdx === null) {
+            nt_admin_redirect('error', 'Live session not found.', $batchId, 'sec-live');
+        }
+
+        $newTitle = trim((string) ($_POST['live_title'] ?? ''));
+        $rawUrl = trim((string) ($_POST['live_url'] ?? ''));
+        $newUrl = $rawUrl === '' ? '' : nt_validate_url($rawUrl);
+        $targetFolder = trim((string) ($_POST['target_folder'] ?? ''));
+        if ($rawUrl !== '' && $newUrl === null) {
+            nt_admin_redirect('error', 'Invalid stream URL.', $batchId, 'sec-live');
+        }
+
+        if ($newTitle !== '') {
+            $batches[$index]['live'][$liveIdx]['title'] = $newTitle;
+        }
+        $batches[$index]['live'][$liveIdx]['url'] = $newUrl ?? '';
+        $batches[$index]['live'][$liveIdx]['target_folder'] = $targetFolder;
+        nt_save_batches($batches)
+            ? nt_admin_redirect('success', 'Live session updated.', $batchId, 'sec-live')
+            : nt_admin_redirect('error', 'Failed to update live session.', $batchId, 'sec-live');
+    }
+
+    if ($action === 'complete_live') {
+        $liveId = trim((string) ($_POST['live_id'] ?? ''));
+        $targetFolder = trim((string) ($_POST['target_folder'] ?? ''));
+        $rawUrl = trim((string) ($_POST['live_url'] ?? ''));
+        $badge = trim((string) ($_POST['live_badge'] ?? ''));
+        $position = (string) ($_POST['position'] ?? 'top');
+
+        $liveList = $batches[$index]['live'];
+        $liveIdx = nt_find_item_index($liveList, $liveId);
+        if ($liveIdx === null) {
+            nt_admin_redirect('error', 'Live session not found.', $batchId, 'sec-live');
+        }
+
+        $session = $liveList[$liveIdx];
+        $finalUrl = $rawUrl !== '' ? nt_validate_url($rawUrl) : ($session['url'] ?? '');
+        if ($rawUrl !== '' && $finalUrl === null) {
+            nt_admin_redirect('error', 'Invalid recording/video URL.', $batchId, 'sec-live');
+        }
+
+        $parts = explode('|', $targetFolder, 2);
+        $subId = trim($parts[0] ?? '');
+        $pathStr = trim($parts[1] ?? '');
+        $subIdx = nt_find_item_index($batches[$index]['subjects'], $subId);
+        if ($subIdx === null) {
+            nt_admin_redirect('error', 'Please select a valid Subject / Folder destination.', $batchId, 'sec-live');
+        }
+
+        $movedItem = [
+            'id' => nt_generate_id(),
+            'type' => 'video',
+            'title' => $session['title'],
+            'badge' => $badge !== '' ? $badge : 'Video',
+            'image' => (string) ($session['image'] ?? ''),
+            'url' => (string) ($finalUrl ?? ''),
+        ];
+
+        $destLabel = $batches[$index]['subjects'][$subIdx]['title'];
+        $pathIds = nt_parse_folder_path($pathStr);
+        if ($pathIds === []) {
+            if ($position === 'bottom') {
+                $batches[$index]['subjects'][$subIdx]['items'][] = $movedItem;
+            } else {
+                array_unshift($batches[$index]['subjects'][$subIdx]['items'], $movedItem);
+            }
+            nt_sync_item_counts($batches[$index]['subjects'][$subIdx]);
+        } else {
+            $resolved = nt_resolve_folder_trail($batches[$index]['subjects'][$subIdx]['folders'], $pathIds);
+            if (!$resolved['ok']) {
+                nt_admin_redirect('error', 'Selected destination folder was not found.', $batchId, 'sec-live');
+            }
+            foreach ($resolved['trail'] as $tFld) {
+                $destLabel .= ' › ' . $tFld['title'];
+            }
+            nt_mutate_folder_at_path(
+                $batches[$index]['subjects'][$subIdx]['folders'],
+                $pathIds,
+                static function (array &$folder) use ($movedItem, $position): void {
+                    if ($position === 'bottom') {
+                        $folder['items'][] = $movedItem;
+                    } else {
+                        array_unshift($folder['items'], $movedItem);
+                    }
+                    nt_sync_item_counts($folder);
+                }
+            );
+        }
+
+        array_splice($liveList, $liveIdx, 1);
+        $batches[$index]['live'] = $liveList;
+
+        nt_save_batches($batches)
+            ? nt_admin_redirect('success', 'Completed "' . $session['title'] . '" and moved to ' . $destLabel . '.', $batchId, 'sec-live')
+            : nt_admin_redirect('error', 'Failed to move completed live session.', $batchId, 'sec-live');
     }
 
     if ($action === 'toggle_live') {

@@ -681,6 +681,13 @@ nt_render_topbar($topbarRight);
                 </section>
 
                 <!-- 4. Live Screen -->
+                <?php
+                $folderOptions = nt_collect_batch_folder_options($managedBatch);
+                $folderLabelMap = [];
+                foreach ($folderOptions as $opt) {
+                    $folderLabelMap[$opt['value']] = $opt['label'];
+                }
+                ?>
                 <section class="panel-card" id="sec-live">
                     <h2 class="panel-title">4. Live Screen (<?php echo count($liveList); ?>)</h2>
                     <p class="panel-subtitle">
@@ -703,10 +710,18 @@ nt_render_topbar($topbarRight);
                             ><?php echo nt_e($draftLiveLines); ?></textarea>
                         </div>
                         <div class="admin-toolbar">
-                            <div class="form-group" style="margin-bottom:0; min-width: 180px;">
+                            <div class="form-group" style="margin-bottom:0; min-width: 150px;">
                                 <select name="position" class="form-control" aria-label="Insert position">
                                     <option value="top">Add to top</option>
                                     <option value="bottom">Add to bottom</option>
+                                </select>
+                            </div>
+                            <div class="form-group" style="margin-bottom:0; flex: 1; min-width: 210px;">
+                                <select name="target_folder" class="form-control" aria-label="Destination folder after complete">
+                                    <option value="">Folder after complete (optional)</option>
+                                    <?php foreach ($folderOptions as $opt): ?>
+                                        <option value="<?php echo nt_e($opt['value']); ?>"><?php echo nt_e($opt['label']); ?></option>
+                                    <?php endforeach; ?>
                                 </select>
                             </div>
                             <button type="submit" class="btn btn-primary">Add Live Class(es)</button>
@@ -756,9 +771,20 @@ nt_render_topbar($topbarRight);
                                     <input type="text" name="live_image" class="form-control" placeholder="https://...">
                                 </div>
                             </div>
-                            <div class="form-group">
-                                <label class="form-label">Stream / Join URL (optional)</label>
-                                <input type="text" name="live_url" class="form-control" placeholder="https://...">
+                            <div class="admin-edit-grid">
+                                <div class="form-group">
+                                    <label class="form-label">Stream / Join URL (optional)</label>
+                                    <input type="text" name="live_url" class="form-control" placeholder="https://...">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Move to Subject Folder After Complete (optional)</label>
+                                    <select name="target_folder" class="form-control">
+                                        <option value="">Select folder later...</option>
+                                        <?php foreach ($folderOptions as $opt): ?>
+                                            <option value="<?php echo nt_e($opt['value']); ?>"><?php echo nt_e($opt['label']); ?></option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </div>
                             </div>
                             <button type="submit" class="btn btn-primary btn-sm">Add Live Session</button>
                         </form>
@@ -768,6 +794,9 @@ nt_render_topbar($topbarRight);
                         <div class="admin-list">
                             <?php foreach ($liveList as $session): ?>
                                 <?php
+                                $liveId = $session['id'];
+                                $savedTarget = (string) ($session['target_folder'] ?? '');
+                                $targetLabel = $savedTarget !== '' && isset($folderLabelMap[$savedTarget]) ? $folderLabelMap[$savedTarget] : '';
                                 $metaLine = $session['date_label'] !== '' || $session['time_label'] !== ''
                                     ? trim($session['date_label'] . ($session['date_label'] !== '' && $session['time_label'] !== '' ? ' · ' : '') . $session['time_label'])
                                     : trim($session['subject'] . ' · ' . $session['schedule'], ' ·');
@@ -781,26 +810,111 @@ nt_render_topbar($topbarRight);
                                             <span class="live-badge <?php echo $session['status'] === 'live' ? 'is-live' : 'is-upcoming'; ?>">
                                                 <?php echo $session['status'] === 'live' ? '● LIVE NOW' : 'Upcoming'; ?>
                                             </span>
+                                            <?php if ($targetLabel !== ''): ?>
+                                                <span class="resource-badge" style="margin-left:6px; background:rgba(16,185,129,0.12); color:var(--green);">
+                                                    Folder: <?php echo nt_e($targetLabel); ?>
+                                                </span>
+                                            <?php endif; ?>
                                             <div class="admin-item-title" style="margin-top:6px;"><?php echo nt_e($session['title']); ?></div>
-                                            <div class="admin-item-url"><?php echo nt_e($metaLine); ?></div>
+                                            <div class="admin-item-url">
+                                                <?php echo nt_e($metaLine); ?>
+                                                <?php if ($session['url'] !== ''): ?>
+                                                    &middot; <?php echo nt_e($session['url']); ?>
+                                                <?php endif; ?>
+                                            </div>
                                         </div>
                                         <div class="admin-item-actions">
+                                            <button type="button" class="btn btn-primary btn-sm js-edit-toggle" data-target="live-complete-<?php echo nt_e($liveId); ?>">Complete &amp; Move</button>
+                                            <button type="button" class="btn btn-secondary btn-sm js-edit-toggle" data-target="live-edit-<?php echo nt_e($liveId); ?>">Edit</button>
                                             <form method="post" action="/admin.php?manage=<?php echo nt_e(urlencode($mId)); ?>" style="margin:0;">
                                                 <input type="hidden" name="action" value="toggle_live">
                                                 <input type="hidden" name="csrf_token" value="<?php echo nt_e($csrfToken); ?>">
                                                 <input type="hidden" name="manage_id" value="<?php echo nt_e($mId); ?>">
-                                                <input type="hidden" name="live_id" value="<?php echo nt_e($session['id']); ?>">
+                                                <input type="hidden" name="live_id" value="<?php echo nt_e($liveId); ?>">
                                                 <button type="submit" class="btn btn-secondary btn-sm">Toggle Live</button>
                                             </form>
                                             <form method="post" action="/admin.php?manage=<?php echo nt_e(urlencode($mId)); ?>" style="margin:0;">
                                                 <input type="hidden" name="action" value="delete_live">
                                                 <input type="hidden" name="csrf_token" value="<?php echo nt_e($csrfToken); ?>">
                                                 <input type="hidden" name="manage_id" value="<?php echo nt_e($mId); ?>">
-                                                <input type="hidden" name="live_id" value="<?php echo nt_e($session['id']); ?>">
+                                                <input type="hidden" name="live_id" value="<?php echo nt_e($liveId); ?>">
                                                 <button type="submit" class="btn btn-danger btn-sm">Remove</button>
                                             </form>
                                         </div>
                                     </div>
+
+                                    <form method="post" action="/admin.php?manage=<?php echo nt_e(urlencode($mId)); ?>" class="admin-edit-form" id="live-complete-<?php echo nt_e($liveId); ?>">
+                                        <input type="hidden" name="action" value="complete_live">
+                                        <input type="hidden" name="csrf_token" value="<?php echo nt_e($csrfToken); ?>">
+                                        <input type="hidden" name="manage_id" value="<?php echo nt_e($mId); ?>">
+                                        <input type="hidden" name="live_id" value="<?php echo nt_e($liveId); ?>">
+                                        <div class="admin-edit-grid">
+                                            <div class="form-group">
+                                                <label class="form-label">Move into Subject / Folder</label>
+                                                <select name="target_folder" class="form-control" required>
+                                                    <option value="">Choose destination folder...</option>
+                                                    <?php foreach ($folderOptions as $opt): ?>
+                                                        <option value="<?php echo nt_e($opt['value']); ?>" <?php echo $savedTarget === $opt['value'] ? 'selected' : ''; ?>>
+                                                            <?php echo nt_e($opt['label']); ?>
+                                                        </option>
+                                                    <?php endforeach; ?>
+                                                </select>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="form-label">Recording URL (.m3u8 or YouTube)</label>
+                                                <input type="text" name="live_url" class="form-control" value="<?php echo nt_e($session['url']); ?>" placeholder="https://.../playlist.m3u8">
+                                            </div>
+                                        </div>
+                                        <div class="admin-edit-grid">
+                                            <div class="form-group">
+                                                <label class="form-label">Badge / Duration Label</label>
+                                                <input type="text" name="live_badge" class="form-control" value="Video" placeholder="Video or 1:30:00">
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="form-label">Insert Position in Folder</label>
+                                                <select name="position" class="form-control">
+                                                    <option value="top">Add to top (latest)</option>
+                                                    <option value="bottom">Add to bottom</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                            <button type="submit" class="btn btn-primary btn-sm">Complete &amp; Move to Folder</button>
+                                            <button type="button" class="btn btn-secondary btn-sm js-edit-cancel">Cancel</button>
+                                        </div>
+                                    </form>
+
+                                    <form method="post" action="/admin.php?manage=<?php echo nt_e(urlencode($mId)); ?>" class="admin-edit-form" id="live-edit-<?php echo nt_e($liveId); ?>">
+                                        <input type="hidden" name="action" value="update_live">
+                                        <input type="hidden" name="csrf_token" value="<?php echo nt_e($csrfToken); ?>">
+                                        <input type="hidden" name="manage_id" value="<?php echo nt_e($mId); ?>">
+                                        <input type="hidden" name="live_id" value="<?php echo nt_e($liveId); ?>">
+                                        <div class="admin-edit-grid">
+                                            <div class="form-group">
+                                                <label class="form-label">Class Title</label>
+                                                <input type="text" name="live_title" class="form-control" value="<?php echo nt_e($session['title']); ?>" required>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="form-label">Stream / Join URL (.m3u8 or Link)</label>
+                                                <input type="text" name="live_url" class="form-control" value="<?php echo nt_e($session['url']); ?>" placeholder="https://.../playlist.m3u8">
+                                            </div>
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="form-label">Destination Folder After Complete (optional)</label>
+                                            <select name="target_folder" class="form-control">
+                                                <option value="">None selected</option>
+                                                <?php foreach ($folderOptions as $opt): ?>
+                                                    <option value="<?php echo nt_e($opt['value']); ?>" <?php echo $savedTarget === $opt['value'] ? 'selected' : ''; ?>>
+                                                        <?php echo nt_e($opt['label']); ?>
+                                                    </option>
+                                                <?php endforeach; ?>
+                                            </select>
+                                        </div>
+                                        <div style="display:flex; gap:8px;">
+                                            <button type="submit" class="btn btn-primary btn-sm">Save Changes</button>
+                                            <button type="button" class="btn btn-secondary btn-sm js-edit-cancel">Cancel</button>
+                                        </div>
+                                    </form>
                                 </div>
                             <?php endforeach; ?>
                         </div>

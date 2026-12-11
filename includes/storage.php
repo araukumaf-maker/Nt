@@ -307,6 +307,7 @@ function nt_normalize_batch(array $item): array
                     'schedule' => is_string($session['schedule'] ?? null) ? $session['schedule'] : '',
                     'status' => ($session['status'] ?? '') === 'live' ? 'live' : 'upcoming',
                     'url' => is_string($session['url'] ?? null) ? $session['url'] : '',
+                    'target_folder' => is_string($session['target_folder'] ?? null) ? $session['target_folder'] : '',
                 ];
             }
         }
@@ -782,4 +783,48 @@ function nt_tag_color(string $tag): string
     ];
 
     return $palette[$normalized] ?? '#D9A520';
+}
+
+/**
+ * Recursively collect selectable Subject/Folder targets for moving completed live sessions.
+ *
+ * @param array<string, mixed> $batch
+ * @return array<int, array{value: string, label: string}>
+ */
+function nt_collect_batch_folder_options(array $batch): array
+{
+    $options = [];
+    $walk = static function (array $folders, string $subId, string $prefix, array $pathIds) use (&$walk, &$options): void {
+        foreach ($folders as $fld) {
+            if (!is_array($fld) || empty($fld['id']) || empty($fld['title'])) {
+                continue;
+            }
+            $nextPath = array_merge($pathIds, [$fld['id']]);
+            $label = $prefix . ' › ' . $fld['title'];
+            $options[] = [
+                'value' => $subId . '|' . implode(',', $nextPath),
+                'label' => $label,
+            ];
+            if (!empty($fld['folders']) && is_array($fld['folders'])) {
+                $walk($fld['folders'], $subId, $label, $nextPath);
+            }
+        }
+    };
+
+    foreach (($batch['subjects'] ?? []) as $sub) {
+        if (!is_array($sub) || empty($sub['id']) || empty($sub['title'])) {
+            continue;
+        }
+        $subFolders = is_array($sub['folders'] ?? null) ? $sub['folders'] : [];
+        if ($subFolders === []) {
+            $options[] = [
+                'value' => $sub['id'] . '|',
+                'label' => $sub['title'] . ' (Subject)',
+            ];
+        } else {
+            $walk($subFolders, (string) $sub['id'], (string) $sub['title'], []);
+        }
+    }
+
+    return $options;
 }
